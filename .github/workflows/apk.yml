@@ -22,15 +22,22 @@ jobs:
           java-version: 17
 
       - name: Instalar dependencias
-        run: npm install
-
-      - name: Preparar archivos web
         run: |
-          mkdir -p www
+          npm install
+          npm install --save-dev @capacitor/assets
+
+      - name: Preparar archivos
+        run: |
+          mkdir -p www assets
           cp index.html www/index.html
+          cp icon.png assets/icon.png
 
       - name: Crear proyecto Android
         run: npx cap add android
+
+      - name: Generar iconos de Hoshi
+        run: |
+          npx capacitor-assets generate --android --iconBackgroundColor '#111111' --splashBackgroundColor '#111111'
 
       - name: Copiar la app al proyecto
         run: npx cap sync android

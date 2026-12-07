@@ -1,0 +1,9 @@
+{
+  "appId": "app.hoshi.anime",
+  "appName": "Hoshi",
+  "webDir": "www",
+  "backgroundColor": "#0D0E14",
+  "android": {
+    "backgroundColor": "#0D0E14"
+  }
+}

@@ -1,0 +1,29 @@
+HOSHI - COMO OBTENER EL APK
+===========================
+
+Este paquete es la app Hoshi lista para convertirse en APK de Android.
+El APK se construye en GitHub (gratis), no en tu telefono.
+
+PASOS
+1. Crea una cuenta en github.com (gratis) y un repositorio nuevo, por ejemplo "hoshi".
+2. Sube TODO el contenido de esta carpeta al repositorio, incluida la carpeta
+   oculta ".github". Lo mas facil es hacerlo desde un computador:
+   en el repositorio pulsa "Add file" > "Upload files" y arrastra todo.
+   Desde el celular, si la carpeta ".github" no se sube, crea el archivo a mano:
+   "Add file" > "Create new file", escribe como nombre
+   .github/workflows/apk.yml  y pega el contenido de apk.yml.
+3. Entra en la pestana "Actions". Si el flujo "Construir APK" no se inicia solo,
+   pulsalo y elige "Run workflow".
+4. Espera unos 5 a 8 minutos hasta que aparezca una marca verde.
+5. Abre esa ejecucion, baja hasta "Artifacts" y descarga "Hoshi-APK".
+   Dentro esta app-debug.apk.
+6. Pasa el APK al telefono, abrelo y permite "instalar apps de origen desconocido".
+
+IMPORTANTE
+- Es un APK de prueba (debug). Sirve para instalar y usar en tu telefono.
+  Para subirlo a Google Play hace falta un APK firmado (release).
+- No se pudo probar la compilacion en el entorno donde se creo este paquete.
+  Si el paso 4 falla, copia el mensaje de error y pidemelo para corregirlo.
+- Historial, Mi lista y progreso se guardan dentro de la app, en el telefono.
+- Los episodios son escenas animadas de demostracion (sin audio). Para video real
+  con licencia hay que conectar un servicio de video.

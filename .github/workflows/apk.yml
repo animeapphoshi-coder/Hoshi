@@ -1,4 +1,3 @@
-
 name: Construir APK
 
 on:
@@ -38,6 +37,17 @@ jobs:
       - name: Generar iconos de Hoshi
         run: |
           npx capacitor-assets generate --android --iconBackgroundColor '#111111' --splashBackgroundColor '#111111'
+
+      - name: Aplicar pantalla completa, imagen en imagen y boton atras
+        run: |
+          APPID=$(node -p "require('./capacitor.config.json').appId")
+          DIR="android/app/src/main/java/$(echo "$APPID" | tr . /)"
+          mkdir -p "$DIR"
+          sed "s/^package .*;/package $APPID;/" native/MainActivity.java > "$DIR/MainActivity.java"
+          cp native/styles.xml android/app/src/main/res/values/styles.xml
+          sed -i 's/<activity /<activity android:supportsPictureInPicture="true" /' android/app/src/main/AndroidManifest.xml
+          grep -n "supportsPictureInPicture" android/app/src/main/AndroidManifest.xml
+          ls "$DIR"
 
       - name: Copiar la app al proyecto
         run: npx cap sync android

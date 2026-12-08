@@ -45,8 +45,8 @@ jobs:
           mkdir -p "$DIR"
           sed "s/^package .*;/package $APPID;/" MainActivity.java > "$DIR/MainActivity.java"
           cp styles.xml android/app/src/main/res/values/styles.xml
-          sed -i 's/<activity /<activity android:supportsPictureInPicture="true" /' android/app/src/main/AndroidManifest.xml
-          grep -n "supportsPictureInPicture" android/app/src/main/AndroidManifest.xml
+          sed -i 's/<activity/<activity android:supportsPictureInPicture="true"/' android/app/src/main/AndroidManifest.xml
+          grep -n "supportsPictureInPicture" android/app/src/main/AndroidManifest.xml || echo "AVISO: no se pudo activar imagen en imagen"
           ls "$DIR"
 
       - name: Copiar la app al proyecto

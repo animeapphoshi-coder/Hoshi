@@ -302,6 +302,10 @@ body.pip .player .info{display:none}
 body.pip .player .stage{position:fixed;inset:0;width:100%;height:100%;aspect-ratio:auto;z-index:100}
 body.pip .mini{left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none;z-index:200;transition:none;animation:none}
 body.pip .mo,body.pip .ctrl,body.pip .subs,body.pip .skip,body.pip .boost,body.pip .endc,body.pip .fx{display:none!important}
+/* pantalla completa: sin el ancho máximo de móvil y sin tocar el notch */
+body.fsmode #app{max-width:none}
+body.fsmode .top{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+body.fsmode .bot{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 /* movimiento extra */
 .st{animation:rise .7s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
 .tbar{padding:0 6px}
@@ -738,7 +742,7 @@ function openPlayer(e,startT){
   trk.addEventListener('pointerup',tu);trk.addEventListener('pointercancel',tu);
   /* pantalla completa (con respaldo girando la vista en vertical) */
   function rot(){node.classList.toggle('rot',!window.HoshiNative&&P.fs&&window.innerHeight>window.innerWidth)}
-  function setFS(on){P.fs=on;P.dirty=true;node.classList.toggle('fs',on);$('[data-p=fs]',node).innerHTML=on?I.fsx:I.fs;var NAT=window.HoshiNative;rot();var de=document.documentElement;
+  function setFS(on){P.fs=on;P.dirty=true;document.body.classList.toggle('fsmode',on);node.classList.toggle('fs',on);$('[data-p=fs]',node).innerHTML=on?I.fsx:I.fs;var NAT=window.HoshiNative;rot();var de=document.documentElement;
     if(NAT){try{NAT.fullscreen(on)}catch(e){}showCtrl(false);return}
     try{if(on){var r=de.requestFullscreen&&de.requestFullscreen();if(r&&r.catch)r.catch(function(){});var o=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(o&&o.catch)o.catch(function(){})}
         else{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}}catch(e){}
@@ -748,6 +752,7 @@ function openPlayer(e,startT){
   function setRate(r){DB.rate=r;save();rateb.textContent=r+'×';$$('.menu button',node).forEach(function(b){b.classList.toggle('on',+b.dataset.r===r)});menu.hidden=true;showCtrl(false)}
   function close(){
     P.pw=false;try{window.HoshiNative&&window.HoshiNative.setPlaying(false)}catch(e){}
+    document.body.classList.remove('fsmode');
     persist(true);cancelAnimationFrame(P.raf);clearInterval(P.cdT);clearTimeout(P.hideT);window.removeEventListener('resize',onRes);document.removeEventListener('fullscreenchange',onFsc);document.removeEventListener('keydown',onKey);
     if(P.fs&&window.HoshiNative){P.fs=false;try{window.HoshiNative.fullscreen(false)}catch(e){}node.classList.remove('fs','rot')}
     if(P.fs){P.fs=false;try{if(document.fullscreenElement)document.exitFullscreen().catch(function(){});if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}node.classList.remove('fs','rot')}

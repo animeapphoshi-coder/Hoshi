@@ -361,8 +361,8 @@ body.fsmode .bot{padding-left:max(14px,env(safe-area-inset-left));padding-right:
    Déjala vacía ('') para ver el catálogo de ejemplo.
    ========================================================================== */
 var MI_PAGINA='https://latanime.org/';
+var OWN_ERR='';
 var CATALOGO_URL=(function(u){u=(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;if(!/\.json(\?|$)/i.test(u))u=u.replace(/\/+$/,'')+'/catalogo.json';return u})(MI_PAGINA);
-var USAR_ANILIST=false;
 /* ===================== Utilidades ===================== */
 var H=36e5,D=864e5,NOW=Date.now();
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -400,19 +400,6 @@ var I={
 /* ===================== Catálogo (títulos originales) ===================== */
 /* ago = horas desde que salió el último episodio. Cada episodio anterior salió 7 días antes. */
 var SERIES=[
- {id:'prueba',t:'Video de Prueba',alt:'test demo clip prueba',g:['Aventura'],y:2026,age:'Todos',r:4.0,hot:99,seasons:[1],ago:.05,pal:['#10243A','#2E6FB5','#BFE3FF'],sun:[50,16],fx:'snow',nouns:['el clip'],syn:'Clip de prueba subido por ti. Sirve para ver cómo la app muestra el audio y los subtítulos: si el video no trae pistas extra, aparece "Sin subtítulos" o "Sin audio".',real:{src:'demo.mp4',dur:22.5,title:'Clip de prueba',audios:['Original'],subs:[]}},
- {id:'filo',t:'Filo del Alba',alt:'dawn blade dawnblade',g:['Acción','Fantasía'],y:2026,age:'+13',r:4.8,hot:98,seasons:[12,12],ago:3,pal:['#1F1347','#6E2468','#FF9A6B'],sun:[52,12],fx:'petals',nouns:['el amanecer','la hoja sin nombre','las montañas de ceniza','el herrero de estrellas','el río negro','la capital dormida'],syn:'Cuando el último amanecer de Kaneshiro amenaza con no volver, una espadachina sin nombre cruza las montañas de ceniza para reforjar la hoja que dividió el cielo.'},
- {id:'mar',t:'Mar Eléctrico',alt:'electric sea',g:['Ciencia ficción','Acción'],y:2026,age:'+13',r:4.6,hot:93,seasons:[13],ago:9,pal:['#0B2A4A','#1F7A8C','#BFE9D6'],sun:[18,18],fx:'rain',nouns:['la marea','el faro roto','la señal 9','el puerto fantasma','la tormenta azul','el último cable'],syn:'En una ciudad flotante alimentada por tormentas, una técnica de faros descubre que el mar envía mensajes y que alguien más también los está leyendo.'},
- {id:'zorro',t:'Zorro de Papel',alt:'paper fox kitsune',g:['Fantasía','Aventura'],y:2025,age:'+10',r:4.7,hot:90,seasons:[12,12],ago:26,pal:['#3A1C2B','#C2475A','#FFD0A8'],sun:[60,22],fx:'embers',nouns:['el origami vivo','la aldea de linternas','el zorro de tinta','la puerta del espejo','el festival','la carta sin sello'],syn:'Una niña pliega un zorro de papel que cobra vida y, juntos, viajan por aldeas de linternas buscando a quien dejó la última carta sin sello.'},
- {id:'ciudad',t:'Ciudad de Cenizas',alt:'ash city',g:['Acción','Drama'],y:2025,age:'+16',r:4.5,hot:88,seasons:[12],ago:50,pal:['#1B1B1F','#7A3B2E','#F2A65A'],sun:[30,10],fx:'embers',nouns:['la torre norte','el mercado negro','la lluvia gris','el bombero retirado','el humo','la ciudad bajo la ciudad'],syn:'Tras el gran incendio, un bombero retirado y una periodista reconstruyen la verdad de la noche en que la ciudad dejó de brillar.'},
- {id:'tren',t:'Último Tren a Kioto',alt:'last train kyoto',g:['Drama','Romance'],y:2024,age:'+13',r:4.9,hot:86,seasons:[12],ago:80,pal:['#141B3A','#5B5BD6','#F2C9E8'],sun:[64,16],fx:'snow',nouns:['el andén vacío','la carta de invierno','el vagón siete','la estación nevada','el reloj parado','el billete sin fecha'],syn:'Dos desconocidos comparten el último tren de cada viernes durante un invierno entero. Ninguno sabe que el otro ya se despidió de la ciudad.'},
- {id:'nube',t:'Nube y Fideos',alt:'cloud and noodles',g:['Slice of life','Comedia'],y:2026,age:'Todos',r:4.4,hot:82,seasons:[12,12],ago:5,pal:['#2B3A1C','#6FA05A','#F4F0B0'],sun:[40,8],fx:'petals',nouns:['el caldo de medianoche','la nube mascota','el puesto de la esquina','el día de lluvia','la receta secreta','el cliente nuevo'],syn:'Una cocinera de ramen y una nube pequeña que la sigue a todas partes atienden el puesto más raro del barrio, abierto solo cuando llueve.'},
- {id:'isekai',t:'Mi Segunda Vida como Farolero',alt:'second life lamplighter lamp lighter',g:['Isekai','Comedia'],y:2025,age:'+13',r:4.2,hot:76,seasons:[12],ago:120,pal:['#16304A','#3B8BD6','#FFE9A8'],sun:[22,20],fx:'snow',nouns:['la primera farola','el gremio de la luz','el dragón tímido','la calle oscura','el aprendiz','el aceite sagrado'],syn:'Reencarnado en un mundo sin electricidad, un oficinista termina como el farolero del pueblo… y, sin querer, en el único que mantiene a los monstruos lejos.'},
- {id:'luna',t:'Academia Luna Nueva',alt:'new moon academy',g:['Romance','Comedia'],y:2026,age:'+10',r:4.3,hot:79,seasons:[12,12],ago:30,pal:['#2A1650','#9B59D0','#FFD1F0'],sun:[56,10],fx:'petals',nouns:['el club de astronomía','la carta anónima','el festival cultural','el tejado','la tarde de examen','el paraguas compartido'],syn:'En una academia donde cada club tiene su propia luna, dos rivales del club de astronomía fingen salir juntos para ganar el festival.'},
- {id:'vacio',t:'Vacío Azul',alt:'blue void',g:['Ciencia ficción','Terror'],y:2025,age:'+16',r:4.4,hot:72,seasons:[10],ago:200,pal:['#06121F','#12507A','#7FE0FF'],sun:[34,26],fx:'snow',nouns:['la cápsula 4','el silencio','la voz del casco','la estación Ícaro','el reflejo','la señal de regreso'],syn:'La tripulación de una estación orbital empieza a oír su propia voz por la radio, siempre unos minutos antes de decir las palabras.'},
- {id:'casa',t:'La Casa del Té Fantasma',alt:'ghost tea house',g:['Terror','Misterio'],y:2024,age:'+16',r:4.1,hot:68,seasons:[12],ago:14,pal:['#10151F','#3E4C6B','#C9D3E6'],sun:[62,14],fx:'rain',nouns:['la taza vacía','el invitado de las tres','la habitación cerrada','la ceremonia','el abuelo','el último té'],syn:'Una heredera abre la casa de té de su abuelo y descubre que los clientes de madrugada ya no están vivos, pero siguen pagando la cuenta.'},
- {id:'balon',t:'Aire y Cancha',alt:'air and court basketball',g:['Deportes','Drama'],y:2025,age:'Todos',r:4.5,hot:74,seasons:[12,12],ago:60,pal:['#3A1A0B','#E0702B','#FFE3A3'],sun:[46,12],fx:'petals',nouns:['el último cuarto','el tiro libre','la cancha del barrio','el entrenador','el partido de verano','la revancha'],syn:'El equipo más bajo de la liga juvenil entrena en una cancha al aire libre y promete llegar al campeonato nacional antes de que cierren el barrio.'},
- {id:'mecha',t:'Órbita 9',alt:'orbit nine mecha',g:['Mecha','Ciencia ficción'],y:2026,age:'+13',r:4.6,hot:84,seasons:[13],ago:40,pal:['#0E1030','#4B3FA8','#FF8AD4'],sun:[70,18],fx:'rain',nouns:['el piloto novato','la unidad cero','el anillo de escombros','la orden de retirada','el hangar 9','el planeta dormido'],syn:'Una piloto de pruebas hereda el único mecha capaz de cruzar el anillo de escombros que rodea la Tierra… y la orden de no volver.'}
 ];
 var TPL=['%C','Bajo %','Hacia %','Sin %','Detrás de %','Contra %','El peso de %','Recuerdos de %','En busca de %','Antes de %','Después de %','El regreso de %'];
 function epTitle(s,n){var noun=s.nouns[(n*5+1)%s.nouns.length];var tp=TPL[(n*7)%TPL.length];var out=tp.replace('%C',noun.charAt(0).toUpperCase()+noun.slice(1)).replace('%',noun);return out.replace(/\bde el\b/g,'del').replace(/\bDe el\b/g,'Del')}
@@ -422,8 +409,7 @@ function build(s){
   s.seasons.forEach(function(c,si){for(var i=1;i<=c;i++){n++;var e={id:s.id+'-s'+(si+1)+'e'+i,sid:s.id,season:si+1,ep:i,n:n,title:epTitle(s,n),dur:1380+((n*37)%120),air:NOW-s.ago*H-(total-n)*7*D};if(s.al){e.title='Episodio '+n;e.noVideo=true;e.dur=s.dur||1440;e.audios=[];e.subs=[]}else if(s.real){e.src=s.real.src;e.dur=s.real.dur;e.title=s.real.title;e.audios=s.real.audios;e.subs=s.real.subs}else{e.audios=[];e.subs=[{label:'Español (muestra)'}]}s.eps.push(e);EPID[e.id]=e;ALL.push(e)}});
 }
 SERIES.forEach(build);
-function CAT(){if(CATALOGO_URL)return SERIES.filter(function(s){return s.own});return AL_OK?SERIES.filter(function(s){return s.al||s.real}):SERIES.filter(function(s){return !s.al})}
-var AL_OK=false;
+function CAT(){return SERIES.filter(function(s){return s.own})}
 var GENRES=['Acción','Aventura','Fantasía','Ciencia ficción','Drama','Romance','Slice of life','Comedia','Isekai','Terror','Misterio','Deportes','Mecha'];
 var GCOL={'Acción':['#7A1F3D','#FF4D6D'],'Aventura':['#7A4A1F','#FFB04D'],'Fantasía':['#4A1F7A','#B07CFF'],'Ciencia ficción':['#0B3A4A','#3CC1C9'],'Drama':['#3A2A4A','#A08AC9'],'Romance':['#6B2A6B','#E58BC0'],'Slice of life':['#2B5B3A','#9AD36F'],'Comedia':['#7A6A1F','#FFD84D'],'Isekai':['#1F3A7A','#6E9CFF'],'Terror':['#2A1B2F','#7A4A8A'],'Misterio':['#1F2A4A','#6A86C9'],'Deportes':['#7A3A1F','#FF8A4D'],'Mecha':['#2A2A7A','#7C7CFF']};
 var SUBS=['¿Aún sigues buscando el amanecer?','No mires atrás. Solo avanza.','El viento trae noticias del norte.','Prométeme que volverás.','Esto todavía no ha terminado.','Yo también tuve miedo, una vez.','Sigue la luz hasta el final.','Hay cosas que no se olvidan.','Entonces seré yo quien decida.','Mira, ya se acerca la tormenta.','Gracias por haber esperado.','Vámonos antes de que anochezca.'];
@@ -532,7 +518,7 @@ function centerTile(root){var rw=$('.tiles',root),cu=$('.nt.cur',root);if(rw&&cu
 var firstHome=true;
 function renderHome(){
   var newest=CAT().map(function(s){return s.eps[s.eps.length-1]}).sort(function(a,b){return b.air-a.air});
-  if(!newest.length){$('#p-home .cnt').innerHTML='<div class="empty" style="padding-top:120px">'+I.search+'<b>Aún no hay animes</b><span>Revisa la dirección de tu catálogo (CATALOGO_URL) y que el archivo sea accesible.</span></div>';return}
+  if(!newest.length){$('#p-home .cnt').innerHTML='<div class="empty" style="padding-top:120px">'+I.search+'<b>Aún no hay animes</b><span>No pude leer tu catálogo en:<br><b style="word-break:break-all;color:var(--tx)">'+esc(CATALOGO_URL||'(MI_PAGINA está vacía)')+'</b><br>Motivo: '+esc(OWN_ERR||'sin respuesta')+'</span></div>';return}
   var he=newest[0],hs=byId[he.sid];
   var cont=CAT().map(function(s){var b=lastProg(s);return b&&!b.p.done&&b.p.t>=5?b:null}).filter(Boolean).sort(function(a,b){return b.p.u-a.p.u});
   var trend=CAT().slice().sort(function(a,b){return b.hot-a.hot}).slice(0,8);
@@ -544,7 +530,6 @@ function renderHome(){
   if(cont.length)h+='<h2 class="sh">Continuar viendo</h2><div class="row">'+cont.map(function(b){return wideCard(b.e,'cont')}).join('')+'</div>';
   h+='<h2 class="sh">Tendencias</h2><div class="row">'+trend.map(function(s,i){return '<button class="tw pr" data-a="open" data-v="'+s.id+'"><div class="pst p" style="'+pv(s)+'"><i></i>'+scoreB(s)+'<span class="rk">'+(i+1)+'</span></div><b>'+esc(s.t)+'</b><span class="mu">'+s.g[0]+'</span></button>'}).join('')+'</div>';
   h+='<h2 class="sh">Catálogo <small>'+cat.length+' animes</small></h2><div class="chips" style="padding-bottom:14px">'+['Todo'].concat(GENRES).map(function(g){return '<button class="chip'+(S.genre===g?' on':'')+'" data-a="genre" data-v="'+g+'">'+g+'</button>'}).join('')+'</div><div class="grid3">'+cat.map(gridCard).join('')+'</div>';
-  if(AL_OK)h+='<p class="alnote" style="text-align:center;padding:26px 20px 8px">Datos e imágenes de AniList</p>';
   $('#p-home .cnt').innerHTML=h;firstHome=false;
 }
 
@@ -552,7 +537,7 @@ function renderHome(){
 function initSearch(){
   $('#p-search').innerHTML='<div class="top1"><div class="hd" style="font-size:34px;font-weight:700">Buscar</div></div><div class="sbox"><span style="position:absolute;left:16px;top:15px;color:#7C7A90">'+I.search+'</span><label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar anime</label><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Anime, género, episodio…"><button class="clr" id="qc" aria-label="Borrar búsqueda">'+I.x+'</button></div><div id="s-out"></div>';
   var q=$('#q'),t=0;
-  var rt=0;q.addEventListener('input',function(){S.sq=q.value;clearTimeout(rt);rt=setTimeout(function(){alSearch(S.sq)},420);$('#qc').classList.toggle('on',!!q.value);clearTimeout(t);t=setTimeout(renderSearch,110)});
+  q.addEventListener('input',function(){S.sq=q.value;$('#qc').classList.toggle('on',!!q.value);clearTimeout(t);t=setTimeout(renderSearch,110)});
   q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){rememberQ();q.blur()}});
   $('#qc').addEventListener('click',function(){q.value='';S.sq='';this.classList.remove('on');renderSearch();q.focus()});
   renderSearch();
@@ -560,7 +545,7 @@ function initSearch(){
 function rememberQ(){var v=S.sq.trim();if(v.length<2)return;DB.recent=[v].concat(DB.recent.filter(function(x){return norm(x)!==norm(v)})).slice(0,6);save()}
 function searchSeries(q,genre){
   var toks=norm(q).split(/\s+/).filter(Boolean);
-  var nq=norm(q),extra=(ALQ[nq]||[]).map(function(id){return byId[id]}).filter(Boolean);
+  var extra=[];
   var out=CAT().map(function(s){
     if(genre&&s.g.indexOf(genre)<0)return null;
     var tn=norm(s.t),hay=norm(s.t+' '+s.alt+' '+s.g.join(' ')+' '+s.y),sc=s.hot/100;
@@ -636,7 +621,7 @@ function tile(e,curId){
 function fillDetail(node){
   var s=byId[node.dataset.sid],season=+node.dataset.season,ri=resumeInfo(s),saved=DB.list.indexOf(s.id)>-1,al=DB.alerts.indexOf(s.id)>-1;
   $('#d-act',node).innerHTML='<div class="act"><button class="btn pri" style="background:var(--ac);color:#fff" data-a="resume" data-v="'+s.id+'">'+I.play+'<span>'+esc(ri.label)+'</span></button></div>'+(ri.kind==='resume'?'<div class="rbar"><span style="width:'+ri.pct+'%"></span></div>':'')+
-   '<div class="acts"><button class="ac1'+(saved?' on':'')+'" data-a="save" data-v="'+s.id+'" aria-pressed="'+saved+'">'+I.bm+(saved?'Guardado':'Mi lista')+'</button><button class="ac1'+(al?' on':'')+'" data-a="alert" data-v="'+s.id+'" aria-pressed="'+al+'">'+I.bell+'Alertas</button><div class="ac1 on" style="pointer-events:none">'+I.star+score(s)+' puntos</div></div>'+(s.al?'<p class="alnote">Ficha de AniList. Este anime todavía no tiene video dentro de Hoshi.'+(s.trailer?' <a href="'+s.trailer+'" target="_blank" rel="noopener">Ver tráiler</a>':'')+(s.nextAt?'<br>Próximo episodio: '+new Date(s.nextAt).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'}):'')+'</p>':'');
+   '<div class="acts"><button class="ac1'+(saved?' on':'')+'" data-a="save" data-v="'+s.id+'" aria-pressed="'+saved+'">'+I.bm+(saved?'Guardado':'Mi lista')+'</button><button class="ac1'+(al?' on':'')+'" data-a="alert" data-v="'+s.id+'" aria-pressed="'+al+'">'+I.bell+'Alertas</button><div class="ac1 on" style="pointer-events:none">'+I.star+score(s)+' puntos</div></div>';
   var seg='';
   if(s.seasons.length>1)seg='<div class="smw"><button class="sel" data-a="smenu" aria-haspopup="listbox">Temporada '+season+I.down+'</button><div class="smenu" hidden>'+s.seasons.map(function(c,i){return '<button data-a="season" data-v="'+(i+1)+'" class="'+(season===i+1?'on':'')+'">Temporada '+(i+1)+' · '+c+' eps</button>'}).join('')+'</div></div>';
   else seg='<div class="sel" style="cursor:default">Temporada 1</div>';
@@ -907,7 +892,7 @@ document.addEventListener('click',function(ev){
     case 'smenu':var mn=$('.smenu',b.parentNode);mn.hidden=!mn.hidden;break;
     case 'synt':var w=$('.syw',b.closest('.layer')),o=!w.classList.contains('open');w.classList.toggle('open',o);b.classList.toggle('open',o);b.setAttribute('aria-expanded',o);break;
     case 'alert':var ai=DB.alerts.indexOf(v);if(ai>-1){DB.alerts.splice(ai,1);toast('Alertas desactivadas')}else{DB.alerts.push(v);toast('Verás un aviso en Inicio cuando salga un episodio nuevo')}save();refreshAll();break;
-    case 'genre':S.genre=v;renderHome();alGenre(v);stagger($('#p-home .grid3'),':scope > *',9);break;
+    case 'genre':S.genre=v;renderHome();stagger($('#p-home .grid3'),':scope > *',9);break;
     case 'sgenre':S.sg=v;renderSearch();break;
     case 'usq':S.sq=v;$('#q').value=v;$('#qc').classList.add('on');renderSearch();break;
     case 'clrrecent':DB.recent=[];save();renderSearch();break;
@@ -929,64 +914,6 @@ window.hoshiBack=function(){
   return false;
 };
 /* ===================== Inicio ===================== */
-/* ===================== AniList (catálogo real: fichas, portadas, puntuación) ===================== */
-var AL_URL='https://graphql.anilist.co',ALQ={},ALG={};
-var GES={'Action':'Acción','Adventure':'Aventura','Comedy':'Comedia','Drama':'Drama','Fantasy':'Fantasía','Horror':'Terror','Mecha':'Mecha','Mystery':'Misterio','Romance':'Romance','Sci-Fi':'Ciencia ficción','Slice of Life':'Slice of life','Sports':'Deportes','Supernatural':'Sobrenatural','Psychological':'Psicológico','Music':'Música','Thriller':'Suspenso','Ecchi':'Ecchi','Mahou Shoujo':'Mahou shoujo'};
-var GEN={};for(var gk in GES)GEN[GES[gk]]=gk;
-['Sobrenatural','Psicológico','Música','Suspenso'].forEach(function(g){GENRES.push(g)});
-GCOL['Sobrenatural']=['#2A1F5A','#8E7CFF'];GCOL['Psicológico']=['#3A1F3A','#C27CB0'];GCOL['Música']=['#1F4A5A','#5CD0E0'];GCOL['Suspenso']=['#2A2A33','#9AA3B8'];
-var FRAG='fragment F on Media{id title{romaji english} genres averageScore popularity description(asHtml:false) episodes duration status format seasonYear startDate{year} endDate{year month day} coverImage{large extraLarge color} trailer{id site} nextAiringEpisode{episode airingAt}}';
-function alFetch(query,vars){
-  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},12000);
-  return fetch(AL_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:query+FRAG,variables:vars||{}}),signal:ctl?ctl.signal:undefined})
-    .then(function(r){clearTimeout(to);if(!r.ok)throw new Error('http '+r.status);return r.json()})
-    .then(function(j){if(j.errors&&!j.data)throw new Error(j.errors[0].message);return j.data});
-}
-function dk(c,k){var m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return null;var v=parseInt(m[1],16),f=function(x){return Math.round(x*k)};return '#'+((1<<24)+(f(v>>16&255)<<16)+(f(v>>8&255)<<8)+f(v&255)).toString(16).slice(1)}
-var FMT={TV:'TV',TV_SHORT:'TV corto',MOVIE:'Película',SPECIAL:'Especial',OVA:'OVA',ONA:'ONA',MUSIC:'Música'};
-function alAdd(m){
-  if(!m||!m.id)return null;var id='al'+m.id;if(byId[id])return byId[id];
-  var nx=m.nextAiringEpisode,rel=m.status==='RELEASING';
-  if(m.status==='NOT_YET_RELEASED'||m.status==='CANCELLED')return null;
-  var n=rel&&nx?nx.episode-1:(m.episodes||(rel?12:1));n=Math.max(1,Math.min(n,1500));
-  var ago;if(rel&&nx)ago=Math.max(0,(NOW-(nx.airingAt*1000-7*D))/H);else if(m.endDate&&m.endDate.year){ago=Math.max(1,(NOW-Date.UTC(m.endDate.year,(m.endDate.month||1)-1,m.endDate.day||1))/H)}else ago=24*60;
-  var c=(m.coverImage&&m.coverImage.color)||'#4B3FA8';
-  var t=(m.title&&(m.title.english||m.title.romaji))||'Sin título';
-  var tr=m.trailer&&m.trailer.id?(m.trailer.site==='youtube'?'https://www.youtube.com/watch?v='+m.trailer.id:m.trailer.site==='dailymotion'?'https://www.dailymotion.com/video/'+m.trailer.id:''):'';
-  var o={id:id,t:t,alt:((m.title&&m.title.romaji)||'')+' '+((m.title&&m.title.english)||''),g:(m.genres||[]).map(function(g){return GES[g]||g}).slice(0,4),y:m.seasonYear||(m.startDate&&m.startDate.year)||'',age:FMT[m.format]||'TV',r:m.averageScore?m.averageScore/20:0,hot:Math.min(49,(m.popularity||0)/4000),seasons:[n],ago:ago,pal:[dk(c,.45)||c,c,dk(c,1.25)||c],sun:[50,14],fx:'snow',nouns:['x'],
-    syn:((m.description||'Sin sinopsis disponible.').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()).slice(0,700),al:true,cover:m.coverImage&&m.coverImage.large,coverL:m.coverImage&&(m.coverImage.extraLarge||m.coverImage.large),trailer:tr,dur:(m.duration||24)*60,nextAt:nx?nx.airingAt*1000:0};
-  if(!o.g.length)o.g=['Anime'];
-  SERIES.push(o);build(o);return o;
-}
-function alApply(d){
-  if(!d)return false;var any=false;
-  ['rel','tr','pop'].forEach(function(k){var list=(d[k]&&d[k].media)||[];list.forEach(function(m,i){var s=alAdd(m);if(s){any=true;if(k==='tr')s.hot=100-i;else if(k==='rel'&&s.hot<60)s.hot=60-Math.min(i,9)}})});
-  if(any)AL_OK=true;return any;
-}
-function alLoad(){
-  var q='query{rel:Page(perPage:30){media(type:ANIME,status:RELEASING,sort:TRENDING_DESC,isAdult:false){...F}} tr:Page(perPage:20){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){...F}} pop:Page(perPage:45){media(type:ANIME,sort:POPULARITY_DESC,isAdult:false){...F}}}';
-  return alFetch(q).then(function(d){
-    ['rel','tr','pop'].forEach(function(k){(d[k].media||[]).forEach(function(m){if(m.description)m.description=m.description.slice(0,600)})});
-    var js=JSON.stringify(d),old='';try{old=localStorage.getItem('hoshi.al')||''}catch(e){}
-    try{localStorage.setItem('hoshi.al',js)}catch(e){}
-    if(js!==old){alApply(d);renderHome();renderLib()}
-    return true;
-  });
-}
-function alGenre(g){
-  var en=GEN[g];if(!AL_OK||!en||ALG[g])return;ALG[g]=1;
-  alFetch('query($g:String){Page(perPage:30){media(type:ANIME,genre:$g,sort:POPULARITY_DESC,isAdult:false){...F}}}',{g:en}).then(function(d){
-    var c=0;(d.Page.media||[]).forEach(function(m){var n=byId['al'+m.id];if(!n&&alAdd(m))c++});
-    if(c&&S.genre===g)renderHome();
-  }).catch(function(){delete ALG[g]});
-}
-function alSearch(q){
-  q=(q||'').trim();var nq=norm(q);if(!AL_OK||nq.length<2||ALQ[nq])return;
-  alFetch('query($s:String){Page(perPage:20){media(type:ANIME,search:$s,sort:SEARCH_MATCH,isAdult:false){...F}}}',{s:q}).then(function(d){
-    ALQ[nq]=(d.Page.media||[]).map(function(m){var x=alAdd(m);return x&&x.id}).filter(Boolean);
-    if(norm(S.sq.trim())===nq)renderSearch();
-  }).catch(function(){});
-}
 var started=false;
 function start(){if(started)return;started=true;renderHome();initSearch();renderLib();
   setTimeout(function(){$('#splash').classList.add('out');var c=$('#p-home .cnt');stagger(c,':scope > *',6)},700)}
@@ -1028,12 +955,7 @@ if(CATALOGO_URL){
   var cc0=null;try{cc0=JSON.parse(localStorage.getItem('hoshi.cat')||'null')}catch(e){}
   if(cc0&&ownApply(cc0))start();
   var tmo2=setTimeout(start,cc0?0:2400);
-  ownLoad().then(function(){clearTimeout(tmo2);start()},function(){clearTimeout(tmo2);start()});
-}else if(USAR_ANILIST){
-  var cached=null;try{cached=JSON.parse(localStorage.getItem('hoshi.al')||'null')}catch(e){}
-  if(cached&&alApply(cached))start();
-  var tmo=setTimeout(start,cached?0:2400);
-  alLoad().then(function(){clearTimeout(tmo);start()},function(){clearTimeout(tmo);start()});
+  ownLoad().then(function(){clearTimeout(tmo2);start()},function(er){OWN_ERR=(er&&er.message)||String(er);if(/Failed to fetch|NetworkError|Load failed/i.test(OWN_ERR))OWN_ERR='no se pudo conectar (¿no existe el archivo, o falta permitir CORS en tu servidor?)';else if(/JSON|Unexpected/i.test(OWN_ERR))OWN_ERR='la dirección responde, pero catalogo.json no tiene un formato válido (¿es una página web y no el archivo?)';clearTimeout(tmo2);start();renderHome()});
 }else start();
 })();
 </script>

@@ -1,0 +1,59 @@
+{
+  "series": [
+    {
+      "id": "mi-anime",
+      "titulo": "Mi Anime",
+      "sinopsis": "Una historia",
+      "episodios": [
+        {
+          "temporada": 1,
+          "n": 1,
+          "titulo": "Piloto",
+          "fecha": "2026-12-11",
+          "video": "animes/Mi%20Anime/Temporada%201/01%20-%20Piloto.mp4",
+          "audios": [
+            {
+              "idioma": "Original",
+              "url": "animes/Mi%20Anime/Temporada%201/01%20-%20Piloto.mp4"
+            },
+            {
+              "idioma": "Japonés",
+              "url": "animes/Mi%20Anime/Temporada%201/01%20%5BJapon%C3%A9s%5D.mp4"
+            }
+          ],
+          "subtitulos": [
+            {
+              "idioma": "Inglés",
+              "url": "animes/Mi%20Anime/Temporada%201/01.en.vtt"
+            },
+            {
+              "idioma": "Español",
+              "url": "animes/Mi%20Anime/Temporada%201/01.es.vtt"
+            }
+          ]
+        },
+        {
+          "temporada": 1,
+          "n": 2,
+          "titulo": "Episodio 2",
+          "fecha": "2026-12-11",
+          "video": "animes/Mi%20Anime/Temporada%201/02.mp4"
+        },
+        {
+          "temporada": 2,
+          "n": 1,
+          "titulo": "Regreso",
+          "fecha": "2026-12-11",
+          "video": "animes/Mi%20Anime/Temporada%202/01%20-%20Regreso.mp4"
+        }
+      ],
+      "portada": "animes/Mi%20Anime/portada.jpg",
+      "puntuacion": 8.5,
+      "anio": 2026,
+      "generos": [
+        "Acción",
+        "Aventura"
+      ]
+    }
+  ]
+}

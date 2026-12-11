@@ -32,6 +32,8 @@ svg.f{fill:currentColor;stroke:none}
 
 /* pósters generados con CSS */
 .pst{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(170deg,var(--a),var(--b) 62%,var(--c))}
+.pst[style*="--img"]{background:var(--img) center/cover no-repeat,var(--a)}.pst[style*="--img"]::before,.pst[style*="--img"]::after{display:none}.pst[style*="--img"]>i{clip-path:none;height:50%;background:linear-gradient(transparent,#000);opacity:.8}
+.alnote{padding:12px 0 0;font-size:12.5px;line-height:1.45;color:var(--mu)}.alnote a{color:var(--ac);font-weight:600;text-decoration:none}
 .pst::before{content:"";position:absolute;width:40%;aspect-ratio:1;border-radius:50%;left:var(--sx,48%);top:var(--sy,14%);background:linear-gradient(180deg,rgba(255,255,255,.9),var(--c));opacity:.85}
 .pst::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48%;background:var(--a);filter:brightness(.5);clip-path:polygon(0 62%,16% 28%,32% 56%,50% 12%,68% 52%,84% 30%,100% 58%,100% 100%,0 100%)}
 .pst>i{position:absolute;left:0;right:0;bottom:0;height:30%;background:#000;opacity:.5;z-index:1;clip-path:polygon(0 70%,22% 38%,44% 66%,64% 30%,82% 60%,100% 44%,100% 100%,0 100%)}
@@ -168,6 +170,8 @@ mark{background:none;color:var(--ac)}
 
 /* reproductor */
 .player{display:flex;flex-direction:column;background:#000}
+.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}.stage.real .vid{display:block}.stage.real .cv{display:none}
+.mchips{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px 0}.mchip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:17px;background:rgba(255,255,255,.09);color:#fff;font:600 12.5px/1 inherit;border:0;cursor:pointer}.mchip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mchip.none{color:var(--mu)}.mchip:active{transform:scale(.96)}.ib.none{opacity:.45}
 .stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;flex:none;container-type:inline-size;touch-action:none}
 .cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gest{position:absolute;inset:0;touch-action:none;-webkit-touch-callout:none}
@@ -331,9 +335,6 @@ body.fsmode .bot{padding-left:max(14px,env(safe-area-inset-left));padding-right:
 @keyframes pop2{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
-</head>
-<body>
-
 
 <div id="app">
   <div id="tabs">
@@ -354,6 +355,14 @@ body.fsmode .bot{padding-left:max(14px,env(safe-area-inset-left));padding-right:
 <script>
 (function(){
 'use strict';
+/* ==========================================================================
+   CONFIGURA AQUÍ: escribe solo la dirección de tu página, por ejemplo:
+       var MI_PAGINA='mipagina.com';
+   Déjala vacía ('') para ver el catálogo de ejemplo.
+   ========================================================================== */
+var MI_PAGINA='';
+var CATALOGO_URL=(function(u){u=(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;if(!/\.json(\?|$)/i.test(u))u=u.replace(/\/+$/,'')+'/catalogo.json';return u})(MI_PAGINA);
+var USAR_ANILIST=false;
 /* ===================== Utilidades ===================== */
 var H=36e5,D=864e5,NOW=Date.now();
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -374,6 +383,7 @@ var I={
  prev:'<svg class="f" viewBox="0 0 24 24"><path d="M18 5L8 12l10 7z"/><rect x="4.6" y="5" width="2.4" height="14" rx="1"/></svg>',
  b10:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/><text x="12" y="15.4" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none">10</text></svg>',
  f10:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/><text x="12" y="15.4" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none">10</text></svg>',
+ vol:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
  cc:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg>',
  fs:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
  fsx:'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
@@ -390,6 +400,7 @@ var I={
 /* ===================== Catálogo (títulos originales) ===================== */
 /* ago = horas desde que salió el último episodio. Cada episodio anterior salió 7 días antes. */
 var SERIES=[
+ {id:'prueba',t:'Video de Prueba',alt:'test demo clip prueba',g:['Aventura'],y:2026,age:'Todos',r:4.0,hot:99,seasons:[1],ago:.05,pal:['#10243A','#2E6FB5','#BFE3FF'],sun:[50,16],fx:'snow',nouns:['el clip'],syn:'Clip de prueba subido por ti. Sirve para ver cómo la app muestra el audio y los subtítulos: si el video no trae pistas extra, aparece "Sin subtítulos" o "Sin audio".',real:{src:'demo.mp4',dur:22.5,title:'Clip de prueba',audios:['Original'],subs:[]}},
  {id:'filo',t:'Filo del Alba',alt:'dawn blade dawnblade',g:['Acción','Fantasía'],y:2026,age:'+13',r:4.8,hot:98,seasons:[12,12],ago:3,pal:['#1F1347','#6E2468','#FF9A6B'],sun:[52,12],fx:'petals',nouns:['el amanecer','la hoja sin nombre','las montañas de ceniza','el herrero de estrellas','el río negro','la capital dormida'],syn:'Cuando el último amanecer de Kaneshiro amenaza con no volver, una espadachina sin nombre cruza las montañas de ceniza para reforjar la hoja que dividió el cielo.'},
  {id:'mar',t:'Mar Eléctrico',alt:'electric sea',g:['Ciencia ficción','Acción'],y:2026,age:'+13',r:4.6,hot:93,seasons:[13],ago:9,pal:['#0B2A4A','#1F7A8C','#BFE9D6'],sun:[18,18],fx:'rain',nouns:['la marea','el faro roto','la señal 9','el puerto fantasma','la tormenta azul','el último cable'],syn:'En una ciudad flotante alimentada por tormentas, una técnica de faros descubre que el mar envía mensajes y que alguien más también los está leyendo.'},
  {id:'zorro',t:'Zorro de Papel',alt:'paper fox kitsune',g:['Fantasía','Aventura'],y:2025,age:'+10',r:4.7,hot:90,seasons:[12,12],ago:26,pal:['#3A1C2B','#C2475A','#FFD0A8'],sun:[60,22],fx:'embers',nouns:['el origami vivo','la aldea de linternas','el zorro de tinta','la puerta del espejo','el festival','la carta sin sello'],syn:'Una niña pliega un zorro de papel que cobra vida y, juntos, viajan por aldeas de linternas buscando a quien dejó la última carta sin sello.'},
@@ -406,10 +417,13 @@ var SERIES=[
 var TPL=['%C','Bajo %','Hacia %','Sin %','Detrás de %','Contra %','El peso de %','Recuerdos de %','En busca de %','Antes de %','Después de %','El regreso de %'];
 function epTitle(s,n){var noun=s.nouns[(n*5+1)%s.nouns.length];var tp=TPL[(n*7)%TPL.length];var out=tp.replace('%C',noun.charAt(0).toUpperCase()+noun.slice(1)).replace('%',noun);return out.replace(/\bde el\b/g,'del').replace(/\bDe el\b/g,'Del')}
 var byId={},EPID={},ALL=[];
-SERIES.forEach(function(s){
+function build(s){
   byId[s.id]=s;s.eps=[];var total=s.seasons.reduce(function(a,b){return a+b},0),n=0;
-  s.seasons.forEach(function(c,si){for(var i=1;i<=c;i++){n++;var e={id:s.id+'-s'+(si+1)+'e'+i,sid:s.id,season:si+1,ep:i,n:n,title:epTitle(s,n),dur:1380+((n*37)%120),air:NOW-s.ago*H-(total-n)*7*D};s.eps.push(e);EPID[e.id]=e;ALL.push(e)}});
-});
+  s.seasons.forEach(function(c,si){for(var i=1;i<=c;i++){n++;var e={id:s.id+'-s'+(si+1)+'e'+i,sid:s.id,season:si+1,ep:i,n:n,title:epTitle(s,n),dur:1380+((n*37)%120),air:NOW-s.ago*H-(total-n)*7*D};if(s.al){e.title='Episodio '+n;e.noVideo=true;e.dur=s.dur||1440;e.audios=[];e.subs=[]}else if(s.real){e.src=s.real.src;e.dur=s.real.dur;e.title=s.real.title;e.audios=s.real.audios;e.subs=s.real.subs}else{e.audios=[];e.subs=[{label:'Español (muestra)'}]}s.eps.push(e);EPID[e.id]=e;ALL.push(e)}});
+}
+SERIES.forEach(build);
+function CAT(){if(CATALOGO_URL)return SERIES.filter(function(s){return s.own});return AL_OK?SERIES.filter(function(s){return s.al||s.real}):SERIES.filter(function(s){return !s.al})}
+var AL_OK=false;
 var GENRES=['Acción','Aventura','Fantasía','Ciencia ficción','Drama','Romance','Slice of life','Comedia','Isekai','Terror','Misterio','Deportes','Mecha'];
 var GCOL={'Acción':['#7A1F3D','#FF4D6D'],'Aventura':['#7A4A1F','#FFB04D'],'Fantasía':['#4A1F7A','#B07CFF'],'Ciencia ficción':['#0B3A4A','#3CC1C9'],'Drama':['#3A2A4A','#A08AC9'],'Romance':['#6B2A6B','#E58BC0'],'Slice of life':['#2B5B3A','#9AD36F'],'Comedia':['#7A6A1F','#FFD84D'],'Isekai':['#1F3A7A','#6E9CFF'],'Terror':['#2A1B2F','#7A4A8A'],'Misterio':['#1F2A4A','#6A86C9'],'Deportes':['#7A3A1F','#FF8A4D'],'Mecha':['#2A2A7A','#7C7CFF']};
 var SUBS=['¿Aún sigues buscando el amanecer?','No mires atrás. Solo avanza.','El viento trae noticias del norte.','Prométeme que volverás.','Esto todavía no ha terminado.','Yo también tuve miedo, una vez.','Sigue la luz hasta el final.','Hay cosas que no se olvidan.','Entonces seré yo quien decida.','Mira, ya se acerca la tormenta.','Gracias por haber esperado.','Vámonos antes de que anochezca.'];
@@ -426,8 +440,8 @@ function resumeInfo(s){
   if(b.p.done){var nx=s.eps[b.e.n];if(nx)return {e:nx,t:0,label:'Siguiente: T'+nx.season+' · E'+nx.ep,kind:'next'};return {e:s.eps[0],t:0,label:'Volver a ver',kind:'again'}}
   return {e:b.e,t:b.p.t,label:'Reanudar T'+b.e.season+' · E'+b.e.ep+' · '+fmt(b.p.t),kind:'resume',pct:b.p.t/b.p.dur*100};
 }
-var pv=function(s){return '--a:'+s.pal[0]+';--b:'+s.pal[1]+';--c:'+s.pal[2]+';--sx:'+s.sun[0]+'%;--sy:'+s.sun[1]+'%'};
-function score(s){return (s.r*2).toFixed(1)}
+var pv=function(s,big){return '--a:'+s.pal[0]+';--b:'+s.pal[1]+';--c:'+s.pal[2]+';--sx:'+s.sun[0]+'%;--sy:'+s.sun[1]+'%'+(s.cover?";--img:url('"+((big&&s.coverL)||s.cover)+"')":'')};
+function score(s){return s.r?(s.r*2).toFixed(1):'—'}
 function scoreB(s){return '<span class="sc">'+I.star+score(s)+'</span>'}
 var isNew=function(e){return Date.now()-e.air<48*H&&Date.now()>=e.air};
 
@@ -504,7 +518,7 @@ function wideCard(e,mode){
 function ptl(s){return '<span class="ptl">'+esc(s.t)+'</span>'}
 function gridCard(s){return '<button class="gc pr" data-a="open" data-v="'+s.id+'" aria-label="'+esc(s.t)+'"><div class="pst p" style="'+pv(s)+'"><i></i>'+scoreB(s)+ptl(s)+'</div></button>'}
 function simHtml(s){
-  var sim=SERIES.filter(function(o){return o.id!==s.id}).map(function(o){return {o:o,c:o.g.filter(function(g){return s.g.indexOf(g)>-1}).length}}).sort(function(x,y){return y.c-x.c||y.o.r-x.o.r}).slice(0,8).map(function(x){return x.o});
+  var sim=CAT().filter(function(o){return o.id!==s.id}).map(function(o){return {o:o,c:o.g.filter(function(g){return s.g.indexOf(g)>-1}).length}}).sort(function(x,y){return y.c-x.c||y.o.r-x.o.r}).slice(0,8).map(function(x){return x.o});
   return sim.length?'<h2 class="sh" style="padding:22px 0 12px">Más títulos similares</h2><div class="row" style="margin:0 -20px">'+sim.map(function(o){return '<button class="tw pr" data-a="open" data-v="'+o.id+'" style="width:112px" aria-label="'+esc(o.t)+'"><div class="pst p" style="'+pv(o)+'"><i></i>'+scoreB(o)+ptl(o)+'</div></button>'}).join('')+'</div>':'';
 }
 function epsBlock(s,season,curId,pf){
@@ -517,18 +531,20 @@ function centerTile(root){var rw=$('.tiles',root),cu=$('.nt.cur',root);if(rw&&cu
 /* ===================== Inicio ===================== */
 var firstHome=true;
 function renderHome(){
-  var newest=SERIES.map(function(s){return s.eps[s.eps.length-1]}).sort(function(a,b){return b.air-a.air});
+  var newest=CAT().map(function(s){return s.eps[s.eps.length-1]}).sort(function(a,b){return b.air-a.air});
+  if(!newest.length){$('#p-home .cnt').innerHTML='<div class="empty" style="padding-top:120px">'+I.search+'<b>Aún no hay animes</b><span>Revisa la dirección de tu catálogo (CATALOGO_URL) y que el archivo sea accesible.</span></div>';return}
   var he=newest[0],hs=byId[he.sid];
-  var cont=SERIES.map(function(s){var b=lastProg(s);return b&&!b.p.done&&b.p.t>=5?b:null}).filter(Boolean).sort(function(a,b){return b.p.u-a.p.u});
-  var trend=SERIES.slice().sort(function(a,b){return b.hot-a.hot}).slice(0,8);
-  var cat=SERIES.filter(function(s){return S.genre==='Todo'||s.g.indexOf(S.genre)>-1}).sort(function(a,b){return b.ago-a.ago===0?0:a.ago-b.ago});
+  var cont=CAT().map(function(s){var b=lastProg(s);return b&&!b.p.done&&b.p.t>=5?b:null}).filter(Boolean).sort(function(a,b){return b.p.u-a.p.u});
+  var trend=CAT().slice().sort(function(a,b){return b.hot-a.hot}).slice(0,8);
+  var cat=CAT().filter(function(s){return S.genre==='Todo'||s.g.indexOf(S.genre)>-1}).sort(function(a,b){return b.ago-a.ago===0?0:a.ago-b.ago});
   var r='';var saved=DB.list.indexOf(hs.id)>-1;
   var h='<div class="top1"><div class="logo hd"><svg class="f" viewBox="0 0 24 24"><path d="M12 2l2.6 6.4L21 9l-5 4.4L17.6 20 12 16.6 6.4 20 8 13.4 3 9l6.4-.6z"/></svg>Hoshi</div><button class="rb pr" data-a="tab" data-v="search" aria-label="Buscar">'+I.search+'</button></div>'+
-  '<div class="hero pr'+r+'" data-a="open" data-v="'+hs.id+'" role="button" tabindex="0"><div class="pst hb" style="'+pv(hs)+'"><i></i></div><div class="hshade"></div><div class="hc"><div class="bd"><em>NUEVO EPISODIO</em><span>T'+he.season+' · E'+he.ep+' · '+ago(he.air)+'</span></div><h1 class="hd">'+esc(hs.t)+'</h1><div class="bd"><span>★ '+score(hs)+' · '+hs.g.join(' · ')+' · '+hs.eps.length+' episodios</span></div><div class="hb2"><button class="btn pri" data-a="play" data-v="'+he.id+'">'+I.play+'<span>Ver ahora</span></button><button class="btn sq'+(saved?' on':'')+'" data-a="save" data-v="'+hs.id+'" aria-label="Mi lista">'+I.bm+'</button></div></div></div>';
+  '<div class="hero pr'+r+'" data-a="open" data-v="'+hs.id+'" role="button" tabindex="0"><div class="pst hb" style="'+pv(hs,1)+'"><i></i></div><div class="hshade"></div><div class="hc"><div class="bd"><em>NUEVO EPISODIO</em><span>T'+he.season+' · E'+he.ep+' · '+ago(he.air)+'</span></div><h1 class="hd">'+esc(hs.t)+'</h1><div class="bd"><span>★ '+score(hs)+' · '+hs.g.join(' · ')+' · '+hs.eps.length+' episodios</span></div><div class="hb2"><button class="btn pri" data-a="play" data-v="'+he.id+'">'+I.play+'<span>Ver ahora</span></button><button class="btn sq'+(saved?' on':'')+'" data-a="save" data-v="'+hs.id+'" aria-label="Mi lista">'+I.bm+'</button></div></div></div>';
   h+='<h2 class="sh">Nuevos episodios <small>Lo más reciente</small></h2><div class="row">'+newest.map(function(e){return wideCard(e,'new')}).join('')+'</div>';
   if(cont.length)h+='<h2 class="sh">Continuar viendo</h2><div class="row">'+cont.map(function(b){return wideCard(b.e,'cont')}).join('')+'</div>';
   h+='<h2 class="sh">Tendencias</h2><div class="row">'+trend.map(function(s,i){return '<button class="tw pr" data-a="open" data-v="'+s.id+'"><div class="pst p" style="'+pv(s)+'"><i></i>'+scoreB(s)+'<span class="rk">'+(i+1)+'</span></div><b>'+esc(s.t)+'</b><span class="mu">'+s.g[0]+'</span></button>'}).join('')+'</div>';
   h+='<h2 class="sh">Catálogo <small>'+cat.length+' animes</small></h2><div class="chips" style="padding-bottom:14px">'+['Todo'].concat(GENRES).map(function(g){return '<button class="chip'+(S.genre===g?' on':'')+'" data-a="genre" data-v="'+g+'">'+g+'</button>'}).join('')+'</div><div class="grid3">'+cat.map(gridCard).join('')+'</div>';
+  if(AL_OK)h+='<p class="alnote" style="text-align:center;padding:26px 20px 8px">Datos e imágenes de AniList</p>';
   $('#p-home .cnt').innerHTML=h;firstHome=false;
 }
 
@@ -536,7 +552,7 @@ function renderHome(){
 function initSearch(){
   $('#p-search').innerHTML='<div class="top1"><div class="hd" style="font-size:34px;font-weight:700">Buscar</div></div><div class="sbox"><span style="position:absolute;left:16px;top:15px;color:#7C7A90">'+I.search+'</span><label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar anime</label><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Anime, género, episodio…"><button class="clr" id="qc" aria-label="Borrar búsqueda">'+I.x+'</button></div><div id="s-out"></div>';
   var q=$('#q'),t=0;
-  q.addEventListener('input',function(){S.sq=q.value;$('#qc').classList.toggle('on',!!q.value);clearTimeout(t);t=setTimeout(renderSearch,110)});
+  var rt=0;q.addEventListener('input',function(){S.sq=q.value;clearTimeout(rt);rt=setTimeout(function(){alSearch(S.sq)},420);$('#qc').classList.toggle('on',!!q.value);clearTimeout(t);t=setTimeout(renderSearch,110)});
   q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){rememberQ();q.blur()}});
   $('#qc').addEventListener('click',function(){q.value='';S.sq='';this.classList.remove('on');renderSearch();q.focus()});
   renderSearch();
@@ -544,13 +560,15 @@ function initSearch(){
 function rememberQ(){var v=S.sq.trim();if(v.length<2)return;DB.recent=[v].concat(DB.recent.filter(function(x){return norm(x)!==norm(v)})).slice(0,6);save()}
 function searchSeries(q,genre){
   var toks=norm(q).split(/\s+/).filter(Boolean);
-  return SERIES.map(function(s){
+  var nq=norm(q),extra=(ALQ[nq]||[]).map(function(id){return byId[id]}).filter(Boolean);
+  var out=CAT().map(function(s){
     if(genre&&s.g.indexOf(genre)<0)return null;
     var tn=norm(s.t),hay=norm(s.t+' '+s.alt+' '+s.g.join(' ')+' '+s.y),sc=s.hot/100;
     for(var i=0;i<toks.length;i++){var k=toks[i];if(hay.indexOf(k)<0)return null;
       if(tn.indexOf(k)===0)sc+=6;else if(tn.split(' ').some(function(w){return w.indexOf(k)===0}))sc+=4;else if(tn.indexOf(k)>-1)sc+=3;else sc+=1}
     return {s:s,sc:sc};
   }).filter(Boolean).sort(function(a,b){return b.sc-a.sc}).map(function(x){return x.s});
+  extra.forEach(function(x){if(out.indexOf(x)<0&&(!genre||x.g.indexOf(genre)>-1))out.push(x)});return out;
 }
 function hl(text,q){var toks=norm(q).split(/\s+/).filter(Boolean);if(!toks.length)return esc(text);var n=norm(text),mask=[],i;for(i=0;i<text.length;i++)mask[i]=0;
   toks.forEach(function(k){var p=n.indexOf(k);while(p>-1){for(var j=p;j<p+k.length;j++)mask[j]=1;p=n.indexOf(k,p+k.length)}});
@@ -568,7 +586,7 @@ function renderSearch(){
     }
     if(q){
       var toks=norm(q).split(/\s+/).filter(Boolean);
-      var eps=ALL.filter(function(e){var s=byId[e.sid];if(g&&s.g.indexOf(g)<0)return false;var hay=norm(e.title+' '+s.t);return toks.every(function(k){return hay.indexOf(k)>-1})}).sort(function(a,b){return b.air-a.air}).slice(0,8);
+      var eps=ALL.filter(function(e){var s=byId[e.sid];if(e.noVideo||CAT().indexOf(byId[e.sid])<0)return false;if(g&&s.g.indexOf(g)<0)return false;var hay=norm(e.title+' '+s.t);return toks.every(function(k){return hay.indexOf(k)>-1})}).sort(function(a,b){return b.air-a.air}).slice(0,8);
       if(eps.length)h+='<h2 class="sh">Episodios</h2>'+eps.map(function(e){var s=byId[e.sid];return '<button class="sr pr" data-a="play" data-v="'+e.id+'" data-q="1"><div class="pst w" style="'+pv(s)+';--sx:'+(8+(e.n*23)%62)+'%"><i></i></div><div class="i"><b>'+hl(e.title,q)+'</b><span class="mu">'+esc(s.t)+' · T'+e.season+' · E'+e.ep+'</span></div></button>'}).join('');
       if(!res.length&&!eps.length)h+='<div class="empty">'+I.search+'<b>Sin resultados para «'+esc(q)+'»</b><span>Prueba con otro título, un género o parte del nombre de un episodio.</span></div>';
     }else if(!res.length)h+='<div class="empty">'+I.search+'<b>Nada en este género</b></div>';
@@ -597,7 +615,7 @@ function renderLib(){
 function openDetail(sid){
   var s=byId[sid];if(!s)return;
   var node=document.createElement('div');node.dataset.sid=sid;node.dataset.season=resumeInfo(s).e.season;
-  node.innerHTML='<div class="scr"><div class="dh"><div class="pst hb" style="'+pv(s)+'"><i></i></div><div class="fade"></div></div><div class="db">'+
+  node.innerHTML='<div class="scr"><div class="dh"><div class="pst hb" style="'+pv(s,1)+'"><i></i></div><div class="fade"></div></div><div class="db">'+
   '<button class="tline" data-a="synt" aria-expanded="false" aria-label="Ver sinopsis"><h1 class="hd t1">'+esc(s.t)+'</h1><span class="chev">'+I.down+'</span></button>'+
   '<div class="mc"><span class="scb">★ '+score(s)+'</span><span>'+s.y+'</span><span>'+s.age+'</span><span>'+s.eps.length+' episodios</span></div>'+
   '<div class="syw"><div><p class="syn">'+esc(s.syn)+'</p><div class="gs" style="margin-top:10px">'+s.g.map(function(g){return '<span>'+g+'</span>'}).join('<span class="mu">·</span>')+'</div></div></div>'+
@@ -618,7 +636,7 @@ function tile(e,curId){
 function fillDetail(node){
   var s=byId[node.dataset.sid],season=+node.dataset.season,ri=resumeInfo(s),saved=DB.list.indexOf(s.id)>-1,al=DB.alerts.indexOf(s.id)>-1;
   $('#d-act',node).innerHTML='<div class="act"><button class="btn pri" style="background:var(--ac);color:#fff" data-a="resume" data-v="'+s.id+'">'+I.play+'<span>'+esc(ri.label)+'</span></button></div>'+(ri.kind==='resume'?'<div class="rbar"><span style="width:'+ri.pct+'%"></span></div>':'')+
-   '<div class="acts"><button class="ac1'+(saved?' on':'')+'" data-a="save" data-v="'+s.id+'" aria-pressed="'+saved+'">'+I.bm+(saved?'Guardado':'Mi lista')+'</button><button class="ac1'+(al?' on':'')+'" data-a="alert" data-v="'+s.id+'" aria-pressed="'+al+'">'+I.bell+'Alertas</button><div class="ac1 on" style="pointer-events:none">'+I.star+score(s)+' puntos</div></div>';
+   '<div class="acts"><button class="ac1'+(saved?' on':'')+'" data-a="save" data-v="'+s.id+'" aria-pressed="'+saved+'">'+I.bm+(saved?'Guardado':'Mi lista')+'</button><button class="ac1'+(al?' on':'')+'" data-a="alert" data-v="'+s.id+'" aria-pressed="'+al+'">'+I.bell+'Alertas</button><div class="ac1 on" style="pointer-events:none">'+I.star+score(s)+' puntos</div></div>'+(s.al?'<p class="alnote">Ficha de AniList. Este anime todavía no tiene video dentro de Hoshi.'+(s.trailer?' <a href="'+s.trailer+'" target="_blank" rel="noopener">Ver tráiler</a>':'')+(s.nextAt?'<br>Próximo episodio: '+new Date(s.nextAt).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'}):'')+'</p>':'');
   var seg='';
   if(s.seasons.length>1)seg='<div class="smw"><button class="sel" data-a="smenu" aria-haspopup="listbox">Temporada '+season+I.down+'</button><div class="smenu" hidden>'+s.seasons.map(function(c,i){return '<button data-a="season" data-v="'+(i+1)+'" class="'+(season===i+1?'on':'')+'">Temporada '+(i+1)+' · '+c+' eps</button>'}).join('')+'</div></div>';
   else seg='<div class="sel" style="cursor:default">Temporada 1</div>';
@@ -667,13 +685,13 @@ function drawScene(cv,w,h,t,e,s,boost){
 }
 function openPlayer(e,startT){
   var s=byId[e.sid],node=document.createElement('div');node.className='player';
-  node.innerHTML='<div class="stage"><canvas class="cv"></canvas><div class="gest"></div><div class="subs"></div><div class="fx l">−10 s</div><div class="fx r">+10 s</div><div class="boost"><span>2×</span><i>'+I.playL.replace('<svg','<svg style="width:14px;height:14px"')+'</i><i>'+I.playL.replace('<svg','<svg style="width:14px;height:14px"')+'</i></div><button class="skip" data-p="skip" hidden>Saltar intro</button>'+
+  node.innerHTML='<div class="stage"><video class="vid" playsinline preload="auto"></video><canvas class="cv"></canvas><div class="gest"></div><div class="subs"></div><div class="fx l">−10 s</div><div class="fx r">+10 s</div><div class="boost"><span>2×</span><i>'+I.playL.replace('<svg','<svg style="width:14px;height:14px"')+'</i><i>'+I.playL.replace('<svg','<svg style="width:14px;height:14px"')+'</i></div><button class="skip" data-p="skip" hidden>Saltar intro</button>'+
   '<div class="ctrl on"><div class="top"><button class="ib" data-p="min" aria-label="Minimizar reproductor">'+I.down+'</button><div class="ttl"><b></b><span></span></div><button class="ib" data-p="cc" aria-label="Subtítulos">'+I.cc+'</button><button class="ib txt" data-p="rate" aria-label="Velocidad">1×</button><button class="ib" data-p="fs" aria-label="Pantalla completa">'+I.fs+'</button></div>'+
   '<div class="menu" hidden>'+[.5,.75,1,1.25,1.5,2].map(function(r){return '<button data-r="'+r+'">'+r+'×<span>'+I.check.replace('<svg','<svg style="width:16px;height:16px"')+'</span></button>'}).join('')+'</div>'+
   '<div class="mid"><button class="ib" data-p="prev" aria-label="Episodio anterior">'+I.prev+'</button><button class="ib" data-p="back10" aria-label="Retroceder 10 segundos">'+I.b10+'</button><button class="ib huge" data-p="pp" aria-label="Pausar">'+I.pause+'</button><button class="ib" data-p="fwd10" aria-label="Adelantar 10 segundos">'+I.f10+'</button><button class="ib" data-p="next" aria-label="Siguiente episodio">'+I.next+'</button></div>'+
   '<div class="bot"><div class="tm"><span class="cur">0:00</span><div class="trk" role="slider" aria-label="Posición"><div class="bar"><div class="fill"></div><div class="knob"></div></div></div><span class="rem">-0:00</span></div></div></div>'+
   '<div class="endc" hidden><b class="ec1"></b><span class="mu ec2"></span><div style="display:flex;gap:10px;justify-content:center"><button class="btn pri" data-p="nextnow" style="flex:none">Reproducir ya</button><button class="btn sq" data-p="cancel" style="width:auto;padding:0 18px">Cancelar</button></div></div></div><div class="info"></div>';
-  var stage=$('.stage',node),cv=$('.cv',node),ctx=null,gest=$('.gest',node),ctrl=$('.ctrl',node),trk=$('.trk',node),subsEl=$('.subs',node),skip=$('.skip',node),menu=$('.menu',node),endc=$('.endc',node),info=$('.info',node);
+  var vid=$('.vid',node),stage=$('.stage',node),cv=$('.cv',node),ctx=null,gest=$('.gest',node),ctrl=$('.ctrl',node),trk=$('.trk',node),subsEl=$('.subs',node),skip=$('.skip',node),menu=$('.menu',node),endc=$('.endc',node),info=$('.info',node);
   var P={e:e,s:s,t:Math.max(0,startT||0),dur:e.dur,playing:true,scrub:false,boost:false,ended:false,fs:false,raf:0,last:0,lastSave:0,hideT:0,cdT:0,cache:{}};
   PL=P;
   var cur=$('.cur',node),rem=$('.rem',node),fill=$('.fill',node),knob=$('.knob',node),ppb=$('[data-p=pp]',node),rateb=$('[data-p=rate]',node),ccb=$('[data-p=cc]',node);
@@ -682,17 +700,32 @@ function openPlayer(e,startT){
   function showCtrl(keep){ctrl.classList.add('on');clearTimeout(P.hideT);if(!keep&&P.playing)P.hideT=setTimeout(function(){if(P.playing&&!P.scrub&&menu.hidden)ctrl.classList.remove('on')},1900)}
   function hideCtrl(){clearTimeout(P.hideT);ctrl.classList.remove('on');menu.hidden=true}
   function setPlay(v){P.playing=v;ppb.innerHTML=v?I.pause:I.playL;ppb.setAttribute('aria-label',v?'Pausar':'Reproducir');ppb.animate([{transform:'scale(.82)'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.3,1.6,.5,1)'});if(!v)persist(true);showCtrl(!v)}
+  function audLabel(){var a=P.e.audios||[];return (P.silent||!a.length)?'Sin audio':a[P.ai||0]+(a.length>1?' ▾':'')}
+  function subLabel(){var b=P.e.subs||[];return !b.length?'Sin subtítulos':!DB.subs?'Desactivados':(b[P.si||0].label||'Español')+(b.length>1?' ▾':'')}
+  function chips(){var noA=audLabel()==='Sin audio',noS=!(P.e.subs||[]).length;return '<div class="mchips"><button class="mchip'+(noA?' none':'')+'" data-p="aud">'+I.vol+'<span>Audio · '+audLabel()+'</span></button><button class="mchip'+(noS?' none':'')+'" data-p="sub">'+I.cc+'<span>Subtítulos · '+subLabel()+'</span></button></div>'}
+  function refChips(){var c=info.querySelector('.mchips');if(c)c.outerHTML=chips();ccb.classList.toggle('none',!(P.e.subs||[]).length)}
+  function safePlay(){var r=vid.play();if(r&&r.catch)r.catch(function(er){if(er&&er.name==='NotAllowedError'&&!vid.muted){vid.muted=true;vid.play().catch(function(){});toast('Toca la pantalla para activar el audio')}})}
+  function setupVid(){
+    var real=!!P.e.src;stage.classList.toggle('real',real);P.silent=false;P.vt=0;
+    [].slice.call(vid.querySelectorAll('track')).forEach(function(t){t.remove()});
+    if(!real){vid.pause();vid.removeAttribute('src');try{vid.load()}catch(x){}return}
+    P.ai=0;P.si=0;vid.muted=false;vid.src=(P.e.audUrls&&P.e.audUrls[0])||P.e.src;
+    vid.onloadedmetadata=function(){if(isFinite(vid.duration)&&vid.duration>0){P.dur=vid.duration;P.e.dur=vid.duration}if(P.t>1)try{vid.currentTime=P.t}catch(x){}};
+    (P.e.subs||[]).forEach(function(sb){if(!sb.url)return;var t=document.createElement('track');t.kind='subtitles';t.label=sb.label||'Español';t.srclang='es';t.src=sb.url;vid.appendChild(t);try{t.track.mode=DB.subs?'showing':'disabled'}catch(x){}});
+    applySubs();if(P.playing)safePlay();
+  }
+  function applySubs(){try{for(var ti=0;ti<vid.textTracks.length;ti++)vid.textTracks[ti].mode=(DB.subs&&ti===(P.si||0))?'showing':'disabled'}catch(x){}}
   function setInfo(){
     $('.ttl b',node).textContent=s.t;$('.ttl span',node).textContent='T'+P.e.season+' · E'+P.e.ep+' — '+P.e.title;
     var list=P.s.eps,nx=list[P.e.n],pv2=list[P.e.n-2];
     $('[data-p=next]',node).disabled=!nx;$('[data-p=prev]',node).disabled=!pv2;
-    info.innerHTML='<div class="pad"><span class="kick">T'+P.e.season+' · E'+P.e.ep+'</span><h2 class="ep">'+esc(P.e.title)+'</h2><span class="mu">'+esc(s.t)+' · '+Math.round(P.e.dur/60)+' min · '+ago(P.e.air)+'</span></div>'+
+    info.innerHTML='<div class="pad"><span class="kick">T'+P.e.season+' · E'+P.e.ep+'</span><h2 class="ep">'+esc(P.e.title)+'</h2><span class="mu">'+esc(s.t)+' · '+Math.round(P.e.dur/60)+' min · '+ago(P.e.air)+'</span></div>'+chips()+
       (nx?'<button class="nxt pr" data-p="next"><div class="pst w" style="'+pv(s)+';--sx:'+(8+(nx.n*23)%62)+'%"><i></i></div><div><small>Siguiente</small><b>'+nx.ep+'. '+esc(nx.title)+'</b></div></button>':'')+
       '<div style="margin:0 -12px;padding:18px 20px 0;display:flex;flex-direction:column;gap:14px">'+epsBlock(P.s,P.season||P.e.season,P.e.id,'p')+simHtml(P.s)+'</div>';
     centerTile(info);
   }
-  function load(ne,t){persist(true);P.e=ne;P.season=null;P.t=t||0;P.dur=ne.dur;P.ended=false;endc.hidden=true;clearInterval(P.cdT);stage.classList.remove('swap');void stage.offsetWidth;stage.classList.add('swap');setInfo();setPlay(true);P.cache={};var cur=info.querySelector('.er.cur');if(cur)cur.scrollIntoView({block:'nearest'})}
-  function seekTo(t){P.t=clamp(t,0,P.dur-.2);P.ended=false;endc.hidden=true;clearInterval(P.cdT);persist(true)}
+  function load(ne,t){persist(true);P.e=ne;P.season=null;P.t=t||0;P.dur=ne.dur;P.ended=false;setupVid();endc.hidden=true;clearInterval(P.cdT);stage.classList.remove('swap');void stage.offsetWidth;stage.classList.add('swap');setInfo();setPlay(true);P.cache={};var cur=info.querySelector('.er.cur');if(cur)cur.scrollIntoView({block:'nearest'})}
+  function seekTo(t){P.t=clamp(t,0,P.dur-.2);if(P.e.src)try{vid.currentTime=P.t}catch(x){}P.ended=false;endc.hidden=true;clearInterval(P.cdT);persist(true)}
   function ripple(side){var f=$('.fx.'+side,node);f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
   function seekBy(d){seekTo(P.t+d);ripple(d<0?'l':'r')}
   function goNext(){var nx=P.s.eps[P.e.n];if(nx)load(nx,0)}
@@ -708,14 +741,21 @@ function openPlayer(e,startT){
     var c=P.cache,tt=Math.floor(P.t),pct=(P.t/P.dur*100).toFixed(2);
     if(c.tt!==tt){c.tt=tt;cur.textContent=fmt(P.t);rem.textContent='-'+fmt(P.dur-P.t);trk.setAttribute('aria-valuenow',tt)}
     if(c.pct!==pct){c.pct=pct;fill.style.width=pct+'%';knob.style.left=pct+'%'}
-    var sk=P.t>8&&P.t<95;if(c.sk!==sk){c.sk=sk;skip.hidden=!sk}
-    var si=Math.floor(P.t/5+P.e.n),vis=DB.subs&&(P.t%5)<4.2&&P.t>2&&!P.ended;var txt=vis?SUBS[si%SUBS.length]:'';if(c.sub!==txt){c.sub=txt;subsEl.textContent=txt}
+    var sk=!P.e.src&&P.t>8&&P.t<95;if(c.sk!==sk){c.sk=sk;skip.hidden=!sk}
+    var si=Math.floor(P.t/5+P.e.n),vis=!P.e.src&&DB.subs&&(P.t%5)<4.2&&P.t>2&&!P.ended;var txt=vis?SUBS[si%SUBS.length]:'';if(c.sub!==txt){c.sub=txt;subsEl.textContent=txt}
   }
   function frame(ts){
     P.raf=requestAnimationFrame(frame);
     if(!P.last)P.last=ts;var dt=Math.min(.25,(ts-P.last)/1e3);P.last=ts;
-    if(P.playing&&!P.scrub&&!P.ended){P.t+=dt*rate()*(P.boost?2:1);if(P.t>=P.dur){P.t=P.dur;onEnd()}persist(false)}
-    if(ts-(P.dts||0)>=33&&(P.playing||P.t!==P.dt0||P.dirty)){
+    if(P.e.src){
+      var want=rate()*(P.boost?2:1);if(vid.playbackRate!==want)try{vid.playbackRate=want}catch(x){}
+      if(P.scrub){if(Math.abs(vid.currentTime-P.t)>.25)try{vid.currentTime=P.t}catch(x){}if(!vid.paused)vid.pause()}
+      else if(P.playing&&!P.ended){if(vid.paused&&!vid.ended)safePlay();if(!vid.seeking)P.t=vid.currentTime;if(vid.ended||(P.dur&&P.t>=P.dur-.05)){P.t=P.dur;onEnd()}
+        if(!P.vt)P.vt=ts;else if(!P.silent&&!P.vchk&&ts-P.vt>1800&&!vid.paused&&typeof vid.webkitAudioDecodedByteCount==='number'){P.vchk=1;if(vid.webkitAudioDecodedByteCount===0&&!vid.muted){P.silent=true;refChips()}}
+        persist(false)}
+      else if(!vid.paused)vid.pause();
+    }else if(P.playing&&!P.scrub&&!P.ended){P.t+=dt*rate()*(P.boost?2:1);if(P.t>=P.dur){P.t=P.dur;onEnd()}persist(false)}
+    if(!P.e.src&&ts-(P.dts||0)>=33&&(P.playing||P.t!==P.dt0||P.dirty)){
       P.dts=ts;P.dt0=P.t;P.dirty=false;
       var w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(P.mini?1:1.5,window.devicePixelRatio||1);
       if(w&&h){if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
@@ -753,7 +793,7 @@ function openPlayer(e,startT){
   function close(){
     P.pw=false;try{window.HoshiNative&&window.HoshiNative.setPlaying(false)}catch(e){}
     document.body.classList.remove('fsmode');
-    persist(true);cancelAnimationFrame(P.raf);clearInterval(P.cdT);clearTimeout(P.hideT);window.removeEventListener('resize',onRes);document.removeEventListener('fullscreenchange',onFsc);document.removeEventListener('keydown',onKey);
+    persist(true);try{vid.pause();vid.removeAttribute('src');vid.load()}catch(x){}cancelAnimationFrame(P.raf);clearInterval(P.cdT);clearTimeout(P.hideT);window.removeEventListener('resize',onRes);document.removeEventListener('fullscreenchange',onFsc);document.removeEventListener('keydown',onKey);
     if(P.fs&&window.HoshiNative){P.fs=false;try{window.HoshiNative.fullscreen(false)}catch(e){}node.classList.remove('fs','rot')}
     if(P.fs){P.fs=false;try{if(document.fullscreenElement)document.exitFullscreen().catch(function(){});if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}node.classList.remove('fs','rot')}
     if(P.onRs)window.removeEventListener('resize',P.onRs);
@@ -767,7 +807,9 @@ function openPlayer(e,startT){
     if(a==='close')close();else if(a==='min')minimize();else if(a==='pp'){if(P.ended){seekTo(0);}setPlay(!P.playing||P.ended)}
     else if(a==='back10')seekBy(-10);else if(a==='fwd10')seekBy(10);
     else if(a==='next'||a==='nextnow')goNext();else if(a==='prev')goPrev();
-    else if(a==='cc'){DB.subs=!DB.subs;save();ccb.classList.toggle('on',DB.subs);P.cache.sub=null;toast(DB.subs?'Subtítulos activados':'Subtítulos desactivados')}
+    else if(a==='aud'){var au=P.e.audios||[];if(P.silent||!au.length)toast('Este video no tiene audio');else if(au.length===1)toast('Solo tiene un audio: '+au[0]);else{P.ai=((P.ai||0)+1)%au.length;var tt0=P.t;if(P.e.audUrls&&P.e.audUrls[P.ai]){vid.src=P.e.audUrls[P.ai];vid.onloadedmetadata=function(){try{vid.currentTime=tt0}catch(x){}if(P.playing)safePlay()}}toast('Audio: '+au[P.ai]);refChips()}}
+    else if(a==='sub'||(a==='cc'&&!(P.e.subs||[]).length)){if(!(P.e.subs||[]).length)toast('Este video no tiene subtítulos');else{var sb=P.e.subs,nS=sb.length;if(!DB.subs){DB.subs=true;P.si=0}else if(a==='sub'&&P.si<nS-1)P.si++;else DB.subs=false;save();applySubs();toast(DB.subs?'Subtítulos: '+(sb[P.si].label||'Español'):'Subtítulos desactivados')}refChips()}
+    else if(a==='cc'){DB.subs=!DB.subs;applySubs();refChips();save();ccb.classList.toggle('on',DB.subs);P.cache.sub=null;toast(DB.subs?'Subtítulos activados':'Subtítulos desactivados')}
     else if(a==='rate'){menu.hidden=!menu.hidden;showCtrl(true)}
     else if(a==='fs')setFS(!P.fs);
     else if(a==='skip'){seekTo(96);ripple('r')}
@@ -835,7 +877,7 @@ function openPlayer(e,startT){
   }
   P.setSeason=function(v){P.season=v;setInfo();stagger($('.tiles',info),'.nt',8)};P.expand=expand;P.minimize=minimize;P.fsOff=function(){if(P.fs)setFS(false)};
   P.load=load;P.close=close;
-  ccb.classList.toggle('on',DB.subs);rateb.textContent=rate()+'×';setRate(rate());setInfo();
+  ccb.classList.toggle('on',DB.subs);rateb.textContent=rate()+'×';setRate(rate());setupVid();setInfo();ccb.classList.toggle('none',!(P.e.subs||[]).length);
   var entry=pushLayer('sheet',node);
   if(P.t>5)toast('Reanudando desde '+fmt(P.t));
   P.raf=requestAnimationFrame(frame);showCtrl(true);
@@ -844,6 +886,7 @@ function openPlayer(e,startT){
 }
 function playEp(id){
   var e=EPID[id];if(!e)return;var p=DB.prog[id],t=p&&!p.done?Math.max(0,p.t-2):0;
+  if(e.noVideo){toast('Este anime aún no tiene video en Hoshi');var tp=stack[stack.length-1];if(!(tp&&tp.el&&tp.el.dataset&&tp.el.dataset.sid===e.sid))openDetail(e.sid);return}
   if(PL){PL.load(e,t);if(PL.mini)PL.expand();return}
   openPlayer(e,t);
 }
@@ -864,7 +907,7 @@ document.addEventListener('click',function(ev){
     case 'smenu':var mn=$('.smenu',b.parentNode);mn.hidden=!mn.hidden;break;
     case 'synt':var w=$('.syw',b.closest('.layer')),o=!w.classList.contains('open');w.classList.toggle('open',o);b.classList.toggle('open',o);b.setAttribute('aria-expanded',o);break;
     case 'alert':var ai=DB.alerts.indexOf(v);if(ai>-1){DB.alerts.splice(ai,1);toast('Alertas desactivadas')}else{DB.alerts.push(v);toast('Verás un aviso en Inicio cuando salga un episodio nuevo')}save();refreshAll();break;
-    case 'genre':S.genre=v;renderHome();stagger($('#p-home .grid3'),':scope > *',9);break;
+    case 'genre':S.genre=v;renderHome();alGenre(v);stagger($('#p-home .grid3'),':scope > *',9);break;
     case 'sgenre':S.sg=v;renderSearch();break;
     case 'usq':S.sq=v;$('#q').value=v;$('#qc').classList.add('on');renderSearch();break;
     case 'clrrecent':DB.recent=[];save();renderSearch();break;
@@ -886,10 +929,112 @@ window.hoshiBack=function(){
   return false;
 };
 /* ===================== Inicio ===================== */
-renderHome();initSearch();renderLib();
-setTimeout(function(){$('#splash').classList.add('out');var c=$('#p-home .cnt');stagger(c,':scope > *',6)},700);
+/* ===================== AniList (catálogo real: fichas, portadas, puntuación) ===================== */
+var AL_URL='https://graphql.anilist.co',ALQ={},ALG={};
+var GES={'Action':'Acción','Adventure':'Aventura','Comedy':'Comedia','Drama':'Drama','Fantasy':'Fantasía','Horror':'Terror','Mecha':'Mecha','Mystery':'Misterio','Romance':'Romance','Sci-Fi':'Ciencia ficción','Slice of Life':'Slice of life','Sports':'Deportes','Supernatural':'Sobrenatural','Psychological':'Psicológico','Music':'Música','Thriller':'Suspenso','Ecchi':'Ecchi','Mahou Shoujo':'Mahou shoujo'};
+var GEN={};for(var gk in GES)GEN[GES[gk]]=gk;
+['Sobrenatural','Psicológico','Música','Suspenso'].forEach(function(g){GENRES.push(g)});
+GCOL['Sobrenatural']=['#2A1F5A','#8E7CFF'];GCOL['Psicológico']=['#3A1F3A','#C27CB0'];GCOL['Música']=['#1F4A5A','#5CD0E0'];GCOL['Suspenso']=['#2A2A33','#9AA3B8'];
+var FRAG='fragment F on Media{id title{romaji english} genres averageScore popularity description(asHtml:false) episodes duration status format seasonYear startDate{year} endDate{year month day} coverImage{large extraLarge color} trailer{id site} nextAiringEpisode{episode airingAt}}';
+function alFetch(query,vars){
+  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},12000);
+  return fetch(AL_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:query+FRAG,variables:vars||{}}),signal:ctl?ctl.signal:undefined})
+    .then(function(r){clearTimeout(to);if(!r.ok)throw new Error('http '+r.status);return r.json()})
+    .then(function(j){if(j.errors&&!j.data)throw new Error(j.errors[0].message);return j.data});
+}
+function dk(c,k){var m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return null;var v=parseInt(m[1],16),f=function(x){return Math.round(x*k)};return '#'+((1<<24)+(f(v>>16&255)<<16)+(f(v>>8&255)<<8)+f(v&255)).toString(16).slice(1)}
+var FMT={TV:'TV',TV_SHORT:'TV corto',MOVIE:'Película',SPECIAL:'Especial',OVA:'OVA',ONA:'ONA',MUSIC:'Música'};
+function alAdd(m){
+  if(!m||!m.id)return null;var id='al'+m.id;if(byId[id])return byId[id];
+  var nx=m.nextAiringEpisode,rel=m.status==='RELEASING';
+  if(m.status==='NOT_YET_RELEASED'||m.status==='CANCELLED')return null;
+  var n=rel&&nx?nx.episode-1:(m.episodes||(rel?12:1));n=Math.max(1,Math.min(n,1500));
+  var ago;if(rel&&nx)ago=Math.max(0,(NOW-(nx.airingAt*1000-7*D))/H);else if(m.endDate&&m.endDate.year){ago=Math.max(1,(NOW-Date.UTC(m.endDate.year,(m.endDate.month||1)-1,m.endDate.day||1))/H)}else ago=24*60;
+  var c=(m.coverImage&&m.coverImage.color)||'#4B3FA8';
+  var t=(m.title&&(m.title.english||m.title.romaji))||'Sin título';
+  var tr=m.trailer&&m.trailer.id?(m.trailer.site==='youtube'?'https://www.youtube.com/watch?v='+m.trailer.id:m.trailer.site==='dailymotion'?'https://www.dailymotion.com/video/'+m.trailer.id:''):'';
+  var o={id:id,t:t,alt:((m.title&&m.title.romaji)||'')+' '+((m.title&&m.title.english)||''),g:(m.genres||[]).map(function(g){return GES[g]||g}).slice(0,4),y:m.seasonYear||(m.startDate&&m.startDate.year)||'',age:FMT[m.format]||'TV',r:m.averageScore?m.averageScore/20:0,hot:Math.min(49,(m.popularity||0)/4000),seasons:[n],ago:ago,pal:[dk(c,.45)||c,c,dk(c,1.25)||c],sun:[50,14],fx:'snow',nouns:['x'],
+    syn:((m.description||'Sin sinopsis disponible.').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()).slice(0,700),al:true,cover:m.coverImage&&m.coverImage.large,coverL:m.coverImage&&(m.coverImage.extraLarge||m.coverImage.large),trailer:tr,dur:(m.duration||24)*60,nextAt:nx?nx.airingAt*1000:0};
+  if(!o.g.length)o.g=['Anime'];
+  SERIES.push(o);build(o);return o;
+}
+function alApply(d){
+  if(!d)return false;var any=false;
+  ['rel','tr','pop'].forEach(function(k){var list=(d[k]&&d[k].media)||[];list.forEach(function(m,i){var s=alAdd(m);if(s){any=true;if(k==='tr')s.hot=100-i;else if(k==='rel'&&s.hot<60)s.hot=60-Math.min(i,9)}})});
+  if(any)AL_OK=true;return any;
+}
+function alLoad(){
+  var q='query{rel:Page(perPage:30){media(type:ANIME,status:RELEASING,sort:TRENDING_DESC,isAdult:false){...F}} tr:Page(perPage:20){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){...F}} pop:Page(perPage:45){media(type:ANIME,sort:POPULARITY_DESC,isAdult:false){...F}}}';
+  return alFetch(q).then(function(d){
+    ['rel','tr','pop'].forEach(function(k){(d[k].media||[]).forEach(function(m){if(m.description)m.description=m.description.slice(0,600)})});
+    var js=JSON.stringify(d),old='';try{old=localStorage.getItem('hoshi.al')||''}catch(e){}
+    try{localStorage.setItem('hoshi.al',js)}catch(e){}
+    if(js!==old){alApply(d);renderHome();renderLib()}
+    return true;
+  });
+}
+function alGenre(g){
+  var en=GEN[g];if(!AL_OK||!en||ALG[g])return;ALG[g]=1;
+  alFetch('query($g:String){Page(perPage:30){media(type:ANIME,genre:$g,sort:POPULARITY_DESC,isAdult:false){...F}}}',{g:en}).then(function(d){
+    var c=0;(d.Page.media||[]).forEach(function(m){var n=byId['al'+m.id];if(!n&&alAdd(m))c++});
+    if(c&&S.genre===g)renderHome();
+  }).catch(function(){delete ALG[g]});
+}
+function alSearch(q){
+  q=(q||'').trim();var nq=norm(q);if(!AL_OK||nq.length<2||ALQ[nq])return;
+  alFetch('query($s:String){Page(perPage:20){media(type:ANIME,search:$s,sort:SEARCH_MATCH,isAdult:false){...F}}}',{s:q}).then(function(d){
+    ALQ[nq]=(d.Page.media||[]).map(function(m){var x=alAdd(m);return x&&x.id}).filter(Boolean);
+    if(norm(S.sq.trim())===nq)renderSearch();
+  }).catch(function(){});
+}
+var started=false;
+function start(){if(started)return;started=true;renderHome();initSearch();renderLib();
+  setTimeout(function(){$('#splash').classList.add('out');var c=$('#p-home .cnt');stagger(c,':scope > *',6)},700)}
+/* ===================== Tu catálogo (catalogo.json) ===================== */
+function R(u){if(!u)return '';try{return new URL(u,CATALOGO_URL).href}catch(e){return u}}
+function num(x,d){x=parseFloat(x);return isFinite(x)?x:d}
+function ownApply(cat){
+  var list=(cat&&(cat.series||cat.animes))||(Array.isArray(cat)?cat:[]),any=false;
+  list.forEach(function(a,idx){
+    var id='u'+String(a.id||a.titulo||idx).toLowerCase().replace(/[^a-z0-9]+/g,'-');if(byId[id])return;
+    var eps=(a.episodios||[]).slice().sort(function(x,y){return (num(x.temporada,1)-num(y.temporada,1))||(num(x.n,0)-num(y.n,0))});
+    if(!eps.length)return;
+    var counts={};eps.forEach(function(e){var k=num(e.temporada,1);counts[k]=(counts[k]||0)+1});
+    var seasons=Object.keys(counts).sort(function(x,y){return x-y}).map(function(k){return counts[k]});
+    var last=eps[eps.length-1],lastAir=last.fecha?Date.parse(last.fecha):NaN;
+    var o={id:id,t:String(a.titulo||a.title||'Sin título'),alt:String(a.alt||''),g:(a.generos||[]).slice(0,4),y:a.anio||a.year||'',age:a.edad||'Todos',r:num(a.puntuacion,0)/2,hot:100-idx,seasons:seasons,ago:isFinite(lastAir)?Math.max(0,(NOW-lastAir)/H):24*7,
+      pal:['#1F1347','#6E2468','#FF9A6B'],sun:[50,14],fx:'snow',nouns:['x'],syn:String(a.sinopsis||'Sin sinopsis.'),own:true,cover:R(a.portada),coverL:R(a.portadaGrande||a.portada),trailer:R(a.trailer)};
+    if(!o.g.length)o.g=['Anime'];
+    SERIES.push(o);build(o);
+    o.eps.forEach(function(e,i){var d=eps[i];
+      e.title=d.titulo||('Episodio '+e.ep);e.noVideo=false;
+      var au=d.audios||[];e.audios=au.map(function(x){return x.idioma||x.nombre||'Audio'});e.audUrls=au.map(function(x){return R(x.url)});
+      e.src=R(d.video)||e.audUrls[0]||'';if(!e.src)e.noVideo=true;
+      e.subs=(d.subtitulos||[]).map(function(x){return {label:x.idioma||'Español',url:R(x.url)}});
+      e.dur=num(d.duracion,1440);if(d.fecha&&isFinite(Date.parse(d.fecha)))e.air=Date.parse(d.fecha);
+    });
+    any=true;
+  });
+  return any;
+}
+function ownLoad(){
+  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},12000);
+  return fetch(CATALOGO_URL+(CATALOGO_URL.indexOf('?')>-1?'&':'?')+'_='+Math.floor(Date.now()/60000),{signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(to);if(!r.ok)throw new Error('http '+r.status);return r.text()}).then(function(t){
+    var old='';try{old=localStorage.getItem('hoshi.cat')||''}catch(e){}
+    if(t!==old){JSON.parse(t);try{localStorage.setItem('hoshi.cat',t)}catch(e){}ownApply(JSON.parse(t));renderHome();renderLib();renderSearch&&0}
+  });
+}
+if(CATALOGO_URL){
+  var cc0=null;try{cc0=JSON.parse(localStorage.getItem('hoshi.cat')||'null')}catch(e){}
+  if(cc0&&ownApply(cc0))start();
+  var tmo2=setTimeout(start,cc0?0:2400);
+  ownLoad().then(function(){clearTimeout(tmo2);start()},function(){clearTimeout(tmo2);start()});
+}else if(USAR_ANILIST){
+  var cached=null;try{cached=JSON.parse(localStorage.getItem('hoshi.al')||'null')}catch(e){}
+  if(cached&&alApply(cached))start();
+  var tmo=setTimeout(start,cached?0:2400);
+  alLoad().then(function(){clearTimeout(tmo);start()},function(){clearTimeout(tmo);start()});
+}else start();
 })();
 </script>
-
-</body>
-</html>
+</body></html>
